@@ -88,6 +88,7 @@
   } catch {}
 
   let translating = false;
+  let rafPending = false;
 
   function translateTree(root, lang) {
     if (!root) return;
@@ -102,7 +103,7 @@
       const raw = node.nodeValue;
       const trimmed = raw.trim();
       if (!trimmed) continue;
-      if (dict[trimmed]) {
+      if (Object.prototype.hasOwnProperty.call(dict, trimmed)) {
         const leading = raw.match(/^\s*/)?.[0] || '';
         const trailing = raw.match(/\s*$/)?.[0] || '';
         const next = leading + dict[trimmed] + trailing;
@@ -112,13 +113,29 @@
 
     root.querySelectorAll?.('input[placeholder], textarea[placeholder]').forEach(el => {
       const ph = el.getAttribute('placeholder') || '';
-      if (phDict[ph]) el.setAttribute('placeholder', phDict[ph]);
+      if (Object.prototype.hasOwnProperty.call(phDict, ph)) {
+        el.setAttribute('placeholder', phDict[ph]);
+      }
     });
   }
+
+  const observer = new MutationObserver(mutations => {
+    if (currentLang !== 'en' || translating || rafPending) return;
+    const hasAddedElements = mutations.some(m => m.addedNodes && m.addedNodes.length > 0);
+    if (!hasAddedElements) return;
+    rafPending = true;
+    requestAnimationFrame(() => {
+      rafPending = false;
+      if (currentLang === 'en' && !translating) {
+        applyLanguage('en');
+      }
+    });
+  });
 
   function applyLanguage(lang) {
     if (translating) return;
     translating = true;
+    observer.disconnect();
     try {
       currentLang = lang === 'en' ? 'en' : 'ar';
       try { localStorage.setItem(STORAGE_KEY, currentLang); } catch {}
@@ -128,17 +145,23 @@
 
       const titleText = document.title.trim();
       const titleDict = currentLang === 'en' ? AR_TO_EN : EN_TO_AR;
-      if (titleDict[titleText]) document.title = titleDict[titleText];
+      if (Object.prototype.hasOwnProperty.call(titleDict, titleText)) {
+        document.title = titleDict[titleText];
+      }
 
       const btn = document.getElementById('daleelak-lang-toggle');
       if (btn) {
         const span = btn.querySelector('span');
-        if (span) span.textContent = currentLang === 'en' ? 'العربية' : 'English';
+        const nextLabel = currentLang === 'en' ? 'العربية' : 'English';
+        if (span && span.textContent !== nextLabel) span.textContent = nextLabel;
       }
 
       translateTree(document.body, currentLang);
     } finally {
       translating = false;
+      if (currentLang === 'en') {
+        observer.observe(document.body, { childList: true, subtree: true });
+      }
     }
   }
 
@@ -148,13 +171,6 @@
       applyLanguage(currentLang === 'ar' ? 'en' : 'ar');
     });
   }
-
-  const observer = new MutationObserver(() => {
-    if (currentLang === 'en' && !translating) {
-      applyLanguage('en');
-    }
-  });
-  observer.observe(document.body, { childList: true, subtree: true });
 
   applyLanguage(currentLang);
 })();
