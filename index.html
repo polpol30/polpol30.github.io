@@ -417,10 +417,6 @@ window.UNIHUB_EVENT_SHEETS_CONFIG = {enabled:true};
 
                 <!-- Header Actions -->
                 <div class="flex items-center gap-3">
-                    <button id="daleelak-lang-toggle" type="button" class="daleelak-lang-btn" aria-label="Switch language">
-                        <i class="fa-solid fa-globe" aria-hidden="true"></i>
-                        <span>English</span>
-                    </button>
                     <button onclick="openModal('add-modal')" class="flex items-center gap-2 bg-gradient-to-r from-violet-600 to-brand-600 hover:from-violet-500 hover:to-brand-500 text-white px-4 sm:px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm shadow-lg shadow-violet-600/25 transition transform hover:scale-[1.02]">
                         <i class="fa-solid fa-plus-circle text-sm"></i>
                         <span id="account-button">انضم للمنصة</span>
@@ -2100,6 +2096,5 @@ const teamAccessReset=resetAdmin;resetAdmin=function(){eventTeamSeq++;eventTeamR
 Object.assign(actions,{'event-team-refresh':loadEventTeams,'event-team-accept':id=>eventTeamJoinDialog('accept',id),'event-team-decline':id=>eventTeamSimpleAction('decline',id),'event-team-withdraw':token=>eventTeamSimpleAction('withdraw',token),'event-team-leave':id=>eventTeamSimpleAction('leave',id)});
 </script>
 <script src="ta-status.js"></script>
-<script src="daleelak-i18n.js"></script>
 </body>
 </html>
